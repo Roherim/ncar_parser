@@ -45,6 +45,7 @@ class ncarParser:
             for item in menu_items:
                 link = item.find_element(By.CSS_SELECTOR,'a')
                 menu_lincs.add((link.get_attribute('title'), link.get_attribute('href')))
+                print(link.get_attribute('title'), link.get_attribute('href'))
 
         return menu_lincs
 
@@ -64,6 +65,7 @@ class ncarParser:
             for item in menu_items:
                 link = item.find_element(By.CSS_SELECTOR,'a')
                 sub_categories.add((link.get_attribute('data-enlog-dt-eventname'), link.get_attribute('href')))
+                print(link.get_attribute('data-enlog-dt-eventname'), link.get_attribute('href'))
 
         return sub_categories
 
@@ -79,12 +81,14 @@ class ncarParser:
             random_delay()
             sub_categories = self.get_sub_categories(category[1])
             for sub_category in sub_categories:
-                group = db[category[0]][sub_category[0]] = set()
+                group = db[category[0]][sub_category[0]] = []
                 self.driver.get(sub_category[1])
                 random_delay()
                 self.driver.execute_script("window.scrollTo(0, document.body.scrollHeight);")
-                section_lists = self.driver.find_elements(By.CSS_SELECTOR,'.section_list')
+                section_lists = self.driver.find_elements(By.CSS_SELECTOR,'.section.list')
+                print(section_lists)
                 for section_list in section_lists:
+                    print(section_list)
                     ul = section_list.find_element(By.CSS_SELECTOR,'ul')
                     items = ul.find_elements(By.CSS_SELECTOR,'li')
                     for item in items:
@@ -98,7 +102,7 @@ class ncarParser:
                         car['mileage'] = detail.find_element(By.CSS_SELECTOR,'.km').text
                         car['price'] = item.find_element(By.CSS_SELECTOR,'.prc').text
                         car['img'] = item.find_element(By.CSS_SELECTOR,'img').get_attribute('src')
-                        group.add(car)
+                        group.append(car)
                         print(car)
 
         return db
